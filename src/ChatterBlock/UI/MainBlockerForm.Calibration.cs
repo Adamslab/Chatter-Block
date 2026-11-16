@@ -14,6 +14,19 @@ namespace KeyboardChatterBlocker
         private bool calibrating;
         internal Func<double> CalibrationClock = () => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
         private Timer calibrationTimer;
+        internal Func<bool> CalibrationHasFocus = () => ActiveForm == Program.MainForm;
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+            UpdateCalibrationCapture();
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            UpdateCalibrationCapture();
+        }
+
         protected override void OnDeactivate(EventArgs e)
         {
             if (calibrating)
@@ -23,16 +36,25 @@ namespace KeyboardChatterBlocker
 
         protected override void OnResize(EventArgs e)
         {
-            if (calibrating && WindowState == FormWindowState.Minimized)
-                StopCalibration(false);
             base.OnResize(e);
+            UpdateCalibrationCapture();
         }
 
-        private void BeginCalibration()
+        private bool CanCalibrate => !Loading && !Disposing && !IsDisposed && Visible && WindowState != FormWindowState.Minimized && TabControl1 != null && calibrationPage != null && TabControl1.SelectedTab == calibrationPage && Program.Interceptor != null && CalibrationHasFocus();
+
+        private void UpdateCalibrationCapture()
         {
-            if (Program.Interceptor == null)
-                return;
-            StopCalibration(false);
+            if (CanCalibrate)
+            {
+                if (!calibrating)
+                    StartCalibrationCapture();
+            }
+            else if (calibrating)
+                StopCalibration(false);
+        }
+
+        private TabPage CreateCalibrationPage()
+        {
             if (calibrationPage == null)
             {
                 calibrationPage = Page("Calibration");
@@ -70,9 +92,17 @@ namespace KeyboardChatterBlocker
                 calibrationTimer.Tick += (s, e) => CalibrationTick();
             }
 
-            if (!TabControl1.TabPages.Contains(calibrationPage))
-                TabControl1.TabPages.Add(calibrationPage);
+            return calibrationPage;
+        }
+
+        private void BeginCalibration()
+        {
             TabControl1.SelectedTab = calibrationPage;
+            UpdateCalibrationCapture();
+        }
+
+        private void StartCalibrationCapture()
+        {
             calibrationSession.Clear();
             calibrationGrid.Rows.Clear();
             calibrating = true;
@@ -93,11 +123,19 @@ namespace KeyboardChatterBlocker
 
         internal bool CaptureCalibration(Keys key, bool down, bool injected)
         {
+            if (!CanCalibrate)
+            {
+                if (calibrating)
+                    StopCalibration(false);
+                return false;
+            }
+
             return calibrating && calibrationSession.Capture(key, down, injected, CalibrationClock());
         }
 
         internal void CalibrationTick()
         {
+            UpdateCalibrationCapture();
             if (!calibrating)
                 return;
             bool changed = false;
@@ -154,9 +192,9 @@ namespace KeyboardChatterBlocker
 
         internal void FinishCalibration()
         {
-            if (!calibrating)
-                return;
-            CalibrationTick();
+            if (calibrating)
+                CalibrationTick();
+            TabControl1.SelectedTab = KeysTabPage;
             StopCalibration(true);
         }
 
@@ -171,7 +209,7 @@ namespace KeyboardChatterBlocker
             Program.Blocker?.ResetInputState();
             Program.Blocker?.SyncHooks();
             if (calibrationLabel != null)
-                calibrationLabel.Text = (completed ? "Calibration finished." : "Calibration stopped.") + " Applied filters are kept.\nSamples cleared. Use Undo on Keys to restore previous filters.";
+                calibrationLabel.Text = (completed ? "Calibration finished." : "Calibration paused. Return to this tab to resume.") + " Applied filters are kept.\nSamples cleared. Use Undo on Keys to restore previous filters.";
         }
     }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.27.5 - 2026-11-16
+
+- Calibration starts when its tab is selected and resumes when the window regains focus.
+- Done returns to Keys; the Calibrate shortcut no longer resets active samples.
+- Added checks for random whole-keyboard input, overlapping keys and tab/focus changes.
+
+
 ## 1.27.4 - 2026-11-16
 
 - Published the current edition with portable/source downloads and verification files.

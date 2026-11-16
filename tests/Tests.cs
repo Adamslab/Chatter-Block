@@ -95,6 +95,29 @@ namespace KeyboardChatterBlocker
                 }
                 Check(session.Analyze(Keys.B,false)==null,"One isolated rapid double tap does not automatically change a filter");
                 session.Clear();Check(session.Inputs.Count==0,"Stopping calibration removes all key identities and raw samples");
+                var mixedSession=new CalibrationSession();
+                var random=new Random(4301);var allKeys=KeysHelper.GetKeyboardKeys().ToArray();
+                bool allCaptured=true;
+                for(int round=0;round<7;round++) {
+                    int position=0;
+                    foreach(var key in allKeys.OrderBy(k=>random.Next())) {
+                        double t=round*100000+position++*100;
+                        allCaptured &= mixedSession.Capture(key,true,false,t);
+                        allCaptured &= mixedSession.Capture(key,false,false,t+2);
+                        if(key==Keys.H || key==Keys.J) {
+                            double gap=key==Keys.H?12:24;
+                            allCaptured &= mixedSession.Capture(key,true,false,t+gap);
+                            allCaptured &= mixedSession.Capture(key,false,false,t+gap+2);
+                        }
+                    }
+                }
+                Check(allCaptured && mixedSession.Inputs.Count==allKeys.Length,"Random-order calibration accepts every supported keyboard key");
+                Check(mixedSession.Analyze(Keys.H,false)?.Threshold==22 && mixedSession.Analyze(Keys.J,false)?.Threshold==34,"Random whole-keyboard input produces separate chatter thresholds");
+                Check(allKeys.Where(k=>k!=Keys.H && k!=Keys.J).All(k=>mixedSession.Inputs[k].Samples.Count==7 && mixedSession.Analyze(k,false)==null),"Unrelated random keys never borrow another key's chatter samples");
+                mixedSession.Clear();mixedSession.Capture(Keys.LShiftKey,true,false,0);mixedSession.Capture(Keys.A,true,false,10);
+                mixedSession.Capture(Keys.LShiftKey,true,false,15);mixedSession.Capture(Keys.A,false,false,20);
+                Check(mixedSession.Inputs[Keys.LShiftKey].Down && !mixedSession.Inputs[Keys.A].Down && mixedSession.Inputs[Keys.LShiftKey].Samples.Count==1,"Overlapping keys and held modifiers keep independent press/release state");
+                mixedSession.Capture(Keys.LShiftKey,false,false,30);
                 var imported=MainBlockerForm.ParsePortableConfiguration("global_chatter: 123\nkey.H: 42\nmeasure_from: Release");
                 Check(imported.GlobalChatterTimeLimit==123 && imported.KeysToChatterTime[Keys.H]==42,"Configuration transfer parses timings without live effects");
                 bool invalid=false;try{MainBlockerForm.ParsePortableConfiguration("key.H: 4\nglobal_chatter: oops");}catch(FormatException){invalid=true;}
@@ -228,7 +251,7 @@ namespace KeyboardChatterBlocker
                     using(var reader=new StreamReader(typeof(MainBlockerForm).Assembly.GetManifestResourceStream("ChatterBlock.License")))originalLicense=reader.ReadToEnd();
                     Check(about.Text.Replace("\r\n","\n").Contains(originalLicense.Replace("\r\n","\n")),"About preserves the complete original license verbatim");
                     Check(about.ReadOnly && about.Text.Contains("adamslab.ca") && about.Text.Contains("https://github.com/FreneticLLC/KeyboardChatterBlocker") && about.Text.Contains("Copyright (c) 2019-2024 Alex"),"About contains source attribution and the complete original MIT license");
-                    Check(tabs.TabPages.Count == 4 && !tabs.TabPages.Cast<TabPage>().Any(p => p.Text == "Activity" || p.Text == "Stats"),
+                    Check(tabs.TabPages.Count == 5 && !tabs.TabPages.Cast<TabPage>().Any(p => p.Text == "Activity" || p.Text == "Stats"),
                         "Configuration and About pages are available; tracking page stays hidden by default");
                     Check(form.FormBorderStyle == FormBorderStyle.None && form.Region != null
                         && !form.Region.IsVisible(0, 0) && form.Region.IsVisible(form.Width / 2, form.Height / 2),
@@ -248,7 +271,23 @@ namespace KeyboardChatterBlocker
                         Program.Blocker.KeysToChatterTime[Keys.A]=75;
                         Program.Blocker.KeysToChatterTime[Keys.J]=null;
                         double elapsed=100;form.CalibrationClock=()=>elapsed;
+                        form.CalibrationHasFocus=()=>true;form.Loading=false;
+                        form.Show();Application.DoEvents();
+                        var calibrationTab=tabs.TabPages.Cast<TabPage>().Single(t=>t.Text=="Calibration");
+                        tabs.SelectedTab=calibrationTab;
+                        Check(interceptor.InputCapture!=null,"Selecting Calibration starts capture without pressing Calibrate");
+                        form.CaptureCalibration(Keys.B,true,false);elapsed+=10;form.CaptureCalibration(Keys.B,false,false);
                         Invoke(form,"BeginCalibration");
+                        var liveSession=(CalibrationSession)typeof(MainBlockerForm).GetField("calibrationSession",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(form);
+                        Check(liveSession.Inputs[Keys.B].Samples.Count==1,"Calibrate shortcut does not reset an already-listening tab");
+                        tabs.SelectedTab=tabs.TabPages[0];
+                        Check(interceptor.InputCapture==null && liveSession.Inputs.Count==0,"Leaving Calibration clears samples and releases capture");
+                        tabs.SelectedTab=calibrationTab;
+                        Check(interceptor.InputCapture!=null,"Returning to Calibration automatically listens again");
+                        form.CalibrationHasFocus=()=>false;Invoke(form,"OnDeactivate",EventArgs.Empty);
+                        Check(interceptor.InputCapture==null && !form.CaptureCalibration(Keys.A,true,false),"Background window never records calibration input");
+                        form.CalibrationHasFocus=()=>true;Invoke(form,"OnActivated",EventArgs.Empty);
+                        Check(interceptor.InputCapture!=null,"Returning focus to Calibration re-arms capture without a button");
                         for(int i=0;i<7;i++) {
                             elapsed=100+i*650;Check(form.CaptureCalibration(Keys.H,true,false),"Calibration accepts any key immediately");
                             elapsed+=20;form.CaptureCalibration(Keys.H,false,false);
@@ -268,7 +307,11 @@ namespace KeyboardChatterBlocker
                         form.FinishCalibration();
                         Check(interceptor.InputCapture==null,"Done releases calibration capture");
                         form.UndoKeys();Check(Program.Blocker.KeysToChatterTime[Keys.H]==200 && !Program.Blocker.KeysToChatterTime[Keys.J].HasValue,"One Undo restores a batch of automatically assigned filters");
-                        Invoke(form,"BeginCalibration");form.CaptureCalibration(Keys.A,true,false);form.HideForm();
+                        Check(tabs.SelectedTab.Text=="Keys","Done returns to Keys instead of leaving a dead calibration tab");
+                        form.Show();Application.DoEvents();
+                        tabs.SelectedTab=calibrationTab;
+                        Check(interceptor.InputCapture!=null,"Calibration remains reusable after Done");
+                        form.CaptureCalibration(Keys.A,true,false);form.HideForm();
                         Check(interceptor.InputCapture==null,"Hiding window stops and clears calibration");
                         Program.Interceptor=null;
                     }

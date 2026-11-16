@@ -20,9 +20,10 @@ key to 0 to leave it unfiltered. When updating, exit the old copy and keep `conf
 
 ## Using it
 
-- **Calibrate:** tap any keys at your own pace. Clear chatter can assign a filter
+- **Calibration:** open the tab and tap any keys at your own pace. Clear chatter can assign a filter
   after five distinct taps and two repeat bursts per key. Click Done to stop.
-  Clean or uncertain samples leave your settings alone.
+  It resumes automatically when you return to the tab. Clean or uncertain samples
+  leave your settings alone.
 - **Manage keys:** add one input or all missing keys. Update key finds an entry
   when you press it. Double-click a delay to edit; Undo restores recent changes.
 - **Move settings:** Import and Export transfer key delays, filtering options,

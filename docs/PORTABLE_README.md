@@ -1,4 +1,4 @@
-# Chatter Block 1.27.4
+# Chatter Block 1.27.5
 
 Extract all files into a local folder you can write to, then run `Chatter Block.exe`.
 Keep `Chatter Block.exe.config` beside it. You need Windows 10 or 11 and .NET
@@ -14,12 +14,14 @@ chatter but may block intentional fast repeats. A key value of 0 disables its fi
 a delay to edit it. Reset or Delete removes a custom value so the default applies.
 Mouse inputs are available in the Add input dropdown.
 
-**Calibrate** lets you tap any keys at your own pace. Each key is checked separately.
+Open the **Calibration** tab and tap any keys at your own pace; no start button
+is needed. Each key is checked separately, including mixed and overlapping presses.
 After five distinct taps and two short-repeat bursts, a clear result can assign a
 filter automatically. There is no beat, pause, or deadline. Clean or uncertain
 samples leave settings alone. **Done** stops capture and keeps applied filters;
-leaving the page or switching away also stops it. Keyboard input is used by
-calibration while it is open.
+leaving the page or switching away also stops it. Returning to the tab or window
+starts listening again. Done returns to Keys. Keyboard input is used by calibration
+only while that tab is active and the window has focus.
 
 Use **Undo** on Keys to restore recent edits. **Clear all** asks before removing
 custom key values. **Import** and **Export** transfer timings, filtering options,

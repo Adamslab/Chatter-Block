@@ -172,7 +172,7 @@ namespace KeyboardChatterBlocker
             KeysTabPage = Page("Keys");
             AutoDisableProgramsTabPage = Page("App rules");
             otherSettingsTabPage = Page("Settings");
-            TabControl1.TabPages.AddRange(new[] { KeysTabPage, AutoDisableProgramsTabPage, otherSettingsTabPage, CreateAboutPage() });
+            TabControl1.TabPages.AddRange(new[] { KeysTabPage, AutoDisableProgramsTabPage, otherSettingsTabPage, CreateCalibrationPage(), CreateAboutPage() });
             shell.Controls.Add(TabControl1, 0, 2);
             var keysLayout = new TableLayoutPanel
             {
@@ -370,11 +370,7 @@ namespace KeyboardChatterBlocker
             restore.TextAlign = ContentAlignment.MiddleRight;
             footer.Controls.Add(restore, 1, 0);
             shell.Controls.Add(footer, 0, 3);
-            TabControl1.SelectedIndexChanged += (s, e) =>
-            {
-                if (calibrating && TabControl1.SelectedTab != calibrationPage)
-                    StopCalibration(false);
-            };
+            TabControl1.SelectedIndexChanged += (s, e) => UpdateCalibrationCapture();
             Controls.Add(shell);
             TrayIconContextMenu = new ContextMenuStrip(components);
             ContextMenuShowButton = new ToolStripMenuItem("Open Chatter Block");

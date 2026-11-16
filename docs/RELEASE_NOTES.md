@@ -1,12 +1,9 @@
-# Chatter Block 1.27.4
+# Chatter Block 1.27.5
 
-An offline Windows app for mechanical keyboard chatter, with per-key delays,
-automatic calibration, optional session statistics, and a compact retro interface.
+Calibration now listens as soon as you select its tab and resumes automatically
+when you return. Tap keys in any order, including overlapping presses; each key is
+measured separately. Done returns to Keys. No extra button press is needed.
 
-Download the **portable ZIP** to run it, or the **source ZIP** to build it yourself.
-Requires Windows 10 or 11 and .NET Framework 4.7.2 or newer.
-
-Extract the ZIP and run `Chatter Block.exe`. When updating, exit the old copy first
-and keep `config.txt`. The MD5 file covers both ZIPs.
-
-MIT licensed, with the original project's notices included.
+Download the portable ZIP to run it, or the source ZIP to build it. Requires
+Windows 10 or 11 and .NET Framework 4.7.2 or newer. Exit the old copy before
+updating and keep `config.txt`.

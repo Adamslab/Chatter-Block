@@ -35,6 +35,11 @@ activity logs left by old versions.
 
 ## Calibration and statistics
 
+The Calibration tab is always available. Tab selection, activation, visibility
+and minimize events keep capture in step with the focused page; returning to the
+page re-arms it automatically. The Calibrate shortcut only selects that page and
+does not reset an active session. Done returns to Keys.
+
 `CalibrationSession` keeps up to 128 recent samples for each keyboard key. Keys
 are analyzed separately even when their taps are mixed. The hook only collects
 samples; the UI timer uses `CalibrationAnalyzer` to compare short and long gaps

@@ -133,6 +133,7 @@ namespace KeyboardChatterBlocker
             PushKeysToGrid();
 
             Loading = false;
+            UpdateCalibrationCapture();
             RefreshStatus();
             CheckAutoDisable();
             Program.Blocker.SyncHooks();

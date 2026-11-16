@@ -18,7 +18,9 @@ paste when you use them; the app does not watch the clipboard.
 
 ## Calibration
 
-Opening Calibration temporarily measures the physical keyboard keys you tap.
+Selecting the Calibration tab starts listening automatically. It resumes when
+you return to that tab or bring the window back into focus, without another button
+press. Calibration temporarily measures the physical keyboard keys you tap.
 Each key has its own rolling window of at most 128 relative press/release samples
 in memory. Held repeats and software-generated input do not add taps. The page
 shows recent counts and gaps while calibration is open.
@@ -28,7 +30,9 @@ only after five distinct taps and two separate repeat bursts produce a clear,
 nonzero result. Samples are discarded when a filter is learned. Done, leaving the
 page, switching apps, hiding, minimizing, or closing the window clears the rest.
 Already-applied filters remain in settings and can be undone from Keys.
-Calibration captures keyboard input while open and stops when the app loses focus.
+Calibration captures keyboard input only on its selected tab while the app is
+visible and focused. It stops when the app loses focus, then starts a fresh sample
+window on return. Done returns to Keys so it does not immediately restart.
 The Add/Update key dialog returns one selected input and saves no selection history.
 
 ## Optional chatter statistics
