@@ -1,6 +1,13 @@
 # Checking a release
 
-The release includes several reports because they check different things:
+Public release downloads contain the portable ZIP, source ZIP, and an MD5 file
+covering those two archives. To check a download, run `Get-FileHash -Algorithm MD5`
+and compare it with the matching line in MD5SUMS.txt. MD5 is a basic download
+check, not proof of who published the file.
+
+Local release preparation and CI also produce the detailed reports below. They
+are kept with build artifacts instead of being listed as separate public downloads.
+The commands below require that complete build output:
 
 | File | What it checks |
 | --- | --- |
@@ -13,7 +20,7 @@ The release includes several reports because they check different things:
 
 ## Check a download
 
-Put all release files in one folder. Extract the source ZIP, review its scripts,
+Put the complete local or CI build output in one folder. Extract the source ZIP, review its scripts,
 and run this command from the extracted source folder:
 
 ```powershell

@@ -50,9 +50,9 @@ calibration. SECURITY.md explains those details and the cleanup of old activity 
 
 ## Source and license
 
-The matching source ZIP, checksum files, and rebuild report are provided beside
-the portable ZIP. BUILD-MANIFEST.json records the source and build details.
-Prefer SHA-256 when checking downloads. The EXE is unsigned.
+The matching source ZIP and an MD5 file for both downloads are provided on the
+release page. Detailed build reports stay in local or CI build output. The EXE
+is unsigned. The source includes build and verification instructions.
 
 This Adamslab.ca edition is based on Keyboard Chatter Blocker. ABOUT.md and the
 About tab give credit to the original authors and explain where to find the source.

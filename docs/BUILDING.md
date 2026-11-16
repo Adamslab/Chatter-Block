@@ -53,8 +53,10 @@ different compiler or reference files and produce a different hash.
    `REPRODUCIBILITY.json` and `RELEASE-READINESS.json`.
 4. Check that the source ZIP contains no personal settings, old releases,
    temporary files, or build output.
-5. Commit the reviewed source and tag that commit. Attach the ZIPs, checksum
-   files, manifests, reports, and release notes to the GitHub Release.
+5. Commit the reviewed source and tag that commit. Publish the portable ZIP,
+   source ZIP, and an MD5 file covering those two downloads. Keep the detailed
+   verification reports in the local build or CI artifacts, rather than adding
+   them as separate release downloads. Put a short description in the release body.
 
 The script runs the tests, builds the app, packages the source and portable files,
 then tests and rebuilds the extracted source in another folder. The rebuilt EXE
