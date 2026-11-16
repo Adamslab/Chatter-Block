@@ -3,8 +3,8 @@
 The fork is [Adamslab/Chatter-Block](https://github.com/Adamslab/Chatter-Block).
 Its original parent is FreneticLLC/KeyboardChatterBlocker. The local development
 checkout is the `Chatter-Block` folder beside the earlier archive-based project.
-The imported changes are on `development/chatter-block`; the original `master`
-branch is kept until those changes are reviewed and merged.
+The released edition is on `master`. Use a new development branch for future
+changes and merge it after checking the tests and build reports.
 
 For an existing clone, use the day-to-day instructions below. The setup steps
 are also useful when preparing another clean checkout from a source archive.

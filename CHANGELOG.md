@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.27.4 - 2026-11-16
+
+- Published the current edition with portable/source downloads and verification files.
+- Reworked the README to follow the original project's setup and reference layout.
+- Made the current edition the default branch of the public Adamslab fork.
+
+
 ## 1.27.3 - 2026-11-15
 
 - Imported the edition into the Adamslab fork while keeping upstream history.

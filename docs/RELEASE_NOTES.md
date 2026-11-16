@@ -1,20 +1,24 @@
-# Chatter Block 1.27.3
+# Chatter Block 1.27.4
 
-This release connects the prepared Chatter Block edition to its GitHub fork.
-Filtering, calibration, and statistics behavior is unchanged.
+Chatter Block is now available as a public portable release from the Adamslab fork.
+This edition includes per-key filtering, continuous multi-key calibration, optional
+per-key statistics, the retro interface, and state-aware cat animations.
 
-## What changed
+## Included in this release
 
-- Source and About links now point to Adamslab/Chatter-Block.
-- The imported development branch keeps the original project's Git history.
-- The license review records the exact upstream commit and matching MIT text.
-- The source and portable packages have been rebuilt and checked together.
+- Custom key/input delays, quick-add, key lookup, undo, and configuration transfer.
+- Calibration that listens to any keys and assigns clear chatter filters automatically.
+- Optional memory-only statistics with rounded timings and selected-key graphs.
+- Taskbar, tray, and silent background modes with a recovery shortcut.
+- Updated README following the original project's setup and reference layout.
+- Complete MIT notices, asset attribution, and a commit-pinned upstream license review.
+- Portable and source ZIPs with checksums, build records, and rebuild verification.
 
 ## Downloads
 
-- `ChatterBlock-1.27.3-windows-portable.zip` contains the app, runtime configuration,
+- `ChatterBlock-1.27.4-windows-portable.zip` contains the app, runtime configuration,
   user guide, notices, and build details. It contains no personal settings.
-- `ChatterBlock-1.27.3-source.zip` contains the project, source, assets, tests,
+- `ChatterBlock-1.27.4-source.zip` contains the project, source, assets, tests,
   scripts, documentation, and optional GitHub workflow.
 - `SHA256SUMS.txt` and `MD5SUMS.txt` let you check the downloaded files. Prefer SHA-256.
 - `SOURCE-FILES.sha256` and `BUILD-MANIFEST.json` record the source and build inputs.
@@ -40,4 +44,4 @@ for filtering and calibration, but typed text is not saved.
 
 LICENSE.txt and ASSET-NOTICES.md are included in both packages. For the Adamslab fork
 and further development, follow `docs/FORKING.md`.
-Building these packages does not run hosted CI or publish a GitHub Release.
+For future releases, local packaging is separate from hosted CI and publication.
