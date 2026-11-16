@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <ProjectGuid>{07C1E8F5-7DF5-41BF-A999-9F415B9EBAF8}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>KeyboardChatterBlocker</RootNamespace>
+    <AssemblyName>Chatter Block</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <Deterministic>true</Deterministic>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <WarningLevel>4</WarningLevel>
+    <ApplicationIcon>keyboard.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <OutputPath>bin\Debug\</OutputPath>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <OutputPath>bin\Release\</OutputPath>
+    <Optimize>true</Optimize>
+    <DebugType>none</DebugType>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Compile Include="**\*.cs" Exclude="bin\**;obj\**" />
+    <None Include="App.config" />
+    <None Include="app.manifest" />
+    <None Include="keyboard.ico" />
+    <EmbeddedResource Include="Assets\ActiveCat.gif"><LogicalName>ChatterBlock.Assets.ActiveCat.gif</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\LICENSE.txt"><LogicalName>ChatterBlock.License</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\ASSET-NOTICES.md"><LogicalName>ChatterBlock.AssetNotices</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\ABOUT.md"><LogicalName>ChatterBlock.About</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Assets\SleepingCat.gif">
+      <LogicalName>ChatterBlock.Assets.SleepingCat.gif</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
