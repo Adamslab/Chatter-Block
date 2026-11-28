@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.6 - 2026-11-28
+
+- Fixed the 3-pixel black window border so it stays continuous around every rounded corner, including after resizing.
+
 ## 1.27.5 - 2026-11-16
 
 - Calibration starts when its tab is selected and resumes when the window regains focus.

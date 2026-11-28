@@ -1,4 +1,4 @@
-# Chatter Block 1.27.5
+# Chatter Block 1.27.6
 
 Extract all files into a local folder you can write to, then run `Chatter Block.exe`.
 Keep `Chatter Block.exe.config` beside it. You need Windows 10 or 11 and .NET

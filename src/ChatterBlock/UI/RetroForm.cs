@@ -11,6 +11,7 @@ namespace KeyboardChatterBlocker
         private const int CaptionHeight = 44;
         private const int EdgeWidth = 3;
         private readonly Panel caption;
+        private readonly WindowFrame frame;
         private readonly Label captionText;
         private readonly Button minimize, maximize, close;
         private bool chromeReady;
@@ -20,6 +21,8 @@ namespace KeyboardChatterBlocker
             FormBorderStyle = FormBorderStyle.None;
             Padding = new Padding(EdgeWidth, CaptionHeight + EdgeWidth, EdgeWidth, EdgeWidth);
             DoubleBuffered = true;
+            frame = new WindowFrame();
+            Controls.Add(frame);
             caption = new Panel { Height = CaptionHeight, BackColor = RetroTheme.Shell };
             captionText = new Label { AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(40, 0, 0, 0) };
             minimize = CaptionButton("_", "Minimize window", (s, e) => WindowState = FormWindowState.Minimized);
@@ -58,7 +61,7 @@ namespace KeyboardChatterBlocker
             if (caption != null)
             {
                 LayoutCaption();
-                ClipContentToFrame();
+                UpdateFrame();
             }
         }
 
@@ -90,7 +93,6 @@ namespace KeyboardChatterBlocker
             }
             captionText.SetBounds(36, 0, Math.Max(0, right - 36), CaptionHeight - 2);
             captionText.Padding = new Padding(3, 0, 0, 0);
-            caption.BringToFront();
         }
 
         private void PaintCaption(object sender, PaintEventArgs e)
@@ -130,7 +132,8 @@ namespace KeyboardChatterBlocker
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            int round = 2;
+            // The custom frame owns the corner shape; a second DWM clip can trim its stroke.
+            int round = 1;
             try { DwmSetWindowAttribute(Handle, 33, ref round, sizeof(int)); }
             catch (DllNotFoundException) { }
             catch (EntryPointNotFoundException) { }
@@ -153,6 +156,7 @@ namespace KeyboardChatterBlocker
                 using (var path = Outline(0)) Region = new Region(path);
             }
             old?.Dispose();
+            UpdateFrame();
             Invalidate();
         }
 
@@ -175,12 +179,24 @@ namespace KeyboardChatterBlocker
             return path;
         }
 
-        private void ClipContentToFrame()
+        private void UpdateFrame()
         {
-            if (ClientSize.Width < 44 || ClientSize.Height < 44) return;
+            if (frame == null || ClientSize.Width < 44 || ClientSize.Height < 44) return;
+            frame.Bounds = ClientRectangle;
+            using (var outer = Outline(0))
+            using (var inner = Outline(EdgeWidth))
+            {
+                var border = new Region(outer);
+                border.Exclude(inner);
+                Region old = frame.Region;
+                frame.Region = border;
+                old?.Dispose();
+            }
+            if (Controls.GetChildIndex(frame) != 0) frame.BringToFront();
+            frame.Invalidate();
             foreach (Control child in Controls)
             {
-                if (child.Width <= 0 || child.Height <= 0) continue;
+                if (child == frame || child.Width <= 0 || child.Height <= 0) continue;
                 using (var path = Outline(EdgeWidth))
                 using (var transform = new Matrix())
                 {
@@ -192,19 +208,6 @@ namespace KeyboardChatterBlocker
                     child.Region = clipped;
                     old?.Dispose();
                 }
-            }
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            base.OnPaint(e);
-            if (ClientSize.Width < 44 || ClientSize.Height < 44) return;
-            using (var outer = Outline(0))
-            using (var inner = Outline(EdgeWidth))
-            using (var border = new Region(outer))
-            {
-                border.Exclude(inner);
-                e.Graphics.FillRegion(Brushes.Black, border);
             }
         }
 
@@ -229,6 +232,29 @@ namespace KeyboardChatterBlocker
         private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+    }
+
+    internal sealed class WindowFrame : Control
+    {
+        internal WindowFrame()
+        {
+            SetStyle(ControlStyles.Selectable, false);
+            TabStop = false;
+        }
+
+        // A separate top layer keeps child backgrounds from cutting into the curved edge.
+        protected override void OnPaintBackground(PaintEventArgs e) { }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Region != null) e.Graphics.FillRegion(Brushes.Black, Region);
+        }
+
+        protected override void WndProc(ref Message message)
+        {
+            if (message.Msg == 0x0084) { message.Result = (IntPtr)(-1); return; }
+            base.WndProc(ref message);
+        }
     }
 
     internal sealed class CircularCaptionButton : Button

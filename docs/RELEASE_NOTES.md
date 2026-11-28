@@ -1,9 +1,7 @@
-# Chatter Block 1.27.5
+# Chatter Block 1.27.6
 
-Calibration now listens as soon as you select its tab and resumes automatically
-when you return. Tap keys in any order, including overlapping presses; each key is
-measured separately. Done returns to Keys. No extra button press is needed.
+Fixed the black window border so it wraps around every rounded corner without
+being covered by the title bar or content panels.
 
-Download the portable ZIP to run it, or the source ZIP to build it. Requires
-Windows 10 or 11 and .NET Framework 4.7.2 or newer. Exit the old copy before
-updating and keep `config.txt`.
+Download the portable ZIP to run it, or the source ZIP to build it. Exit the old
+copy before updating and keep `config.txt`.

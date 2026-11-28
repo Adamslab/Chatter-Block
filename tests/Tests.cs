@@ -256,6 +256,18 @@ namespace KeyboardChatterBlocker
                     Check(form.FormBorderStyle == FormBorderStyle.None && form.Region != null
                         && !form.Region.IsVisible(0, 0) && form.Region.IsVisible(form.Width / 2, form.Height / 2),
                         "Main window uses custom chrome and rounded corners");
+                    Check(HasContinuousWindowBorder(form), "Black border stays continuous around all four rounded corners");
+                    var frame = form.Controls.OfType<WindowFrame>().Single();
+                    Check(form.Controls.GetChildIndex(frame) == 0 && !frame.TabStop
+                        && !frame.Region.IsVisible(form.Width / 2, form.Height / 2),
+                        "Frame sits above content without covering controls or taking keyboard focus");
+                    Size normalSize = form.Size;
+                    form.Size = new Size(normalSize.Width + 180, normalSize.Height + 120);
+                    form.PerformLayout();
+                    Check(HasContinuousWindowBorder(form), "Rounded border stays continuous after resizing");
+                    form.Size = normalSize;
+                    form.PerformLayout();
+                    Check(HasContinuousWindowBorder(form), "Rounded border stays continuous after restoring its size");
                     Check(Descendants(form).OfType<Button>().Count(b => b.AccessibleName == "Minimize window"
                         || b.AccessibleName == "Close window") == 2, "Integrated title bar has accessible minimize and close controls");
                     form.ShowInTaskbar = true;
@@ -456,6 +468,37 @@ namespace KeyboardChatterBlocker
         {
             target.GetType().GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(target, args);
         }
+        private static bool HasContinuousWindowBorder(Form form)
+        {
+            using (var bitmap = RenderWindow(form))
+            {
+                double[,] corners = { { 22, 22, 22, 180 }, { form.ClientSize.Width - 22, 22, 22, 270 },
+                    { form.ClientSize.Width - 48, form.ClientSize.Height - 48, 48, 0 }, { 22, form.ClientSize.Height - 22, 22, 90 } };
+                for (int corner = 0; corner < 4; corner++)
+                    for (int angle = 0; angle <= 90; angle += 3)
+                    {
+                        double radians = (corners[corner, 3] + angle) * Math.PI / 180;
+                        int x = (int)Math.Round(corners[corner, 0] + (corners[corner, 2] - 1.5) * Math.Cos(radians));
+                        int y = (int)Math.Round(corners[corner, 1] + (corners[corner, 2] - 1.5) * Math.Sin(radians));
+                        if (bitmap.GetPixel(x, y).ToArgb() != Color.Black.ToArgb()) return false;
+                    }
+                return bitmap.GetPixel(form.Width / 2, 1).ToArgb() == Color.Black.ToArgb()
+                    && bitmap.GetPixel(1, form.Height / 2).ToArgb() == Color.Black.ToArgb()
+                    && bitmap.GetPixel(form.Width - 2, form.Height / 2).ToArgb() == Color.Black.ToArgb()
+                    && bitmap.GetPixel(form.Width / 2, form.Height - 2).ToArgb() == Color.Black.ToArgb();
+            }
+        }
+
+        private static Bitmap RenderWindow(Form form)
+        {
+            var bitmap = new Bitmap(form.Width, form.Height);
+            form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+            // DrawToBitmap reverses sibling order; restore the frame's native topmost position.
+            foreach (WindowFrame frame in form.Controls.OfType<WindowFrame>())
+                frame.DrawToBitmap(bitmap, frame.Bounds);
+            return bitmap;
+        }
+
         private static void Render(Form form, string path)
         {
             form.StartPosition = FormStartPosition.Manual;
@@ -464,11 +507,10 @@ namespace KeyboardChatterBlocker
             form.Show();
             Application.DoEvents();
             form.PerformLayout();
-            using (var bitmap = new Bitmap(form.Width, form.Height))
+            using (var bitmap = RenderWindow(form))
             using (var rounded = new Bitmap(form.Width, form.Height))
             using (var graphics = Graphics.FromImage(rounded))
             {
-                form.DrawToBitmap(bitmap, new Rectangle(0, 0, form.Width, form.Height));
                 if (form.Region != null) graphics.SetClip(form.Region, System.Drawing.Drawing2D.CombineMode.Replace);
                 graphics.DrawImageUnscaled(bitmap, 0, 0);
                 rounded.Save(path);
